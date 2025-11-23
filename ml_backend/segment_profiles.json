@@ -1,0 +1,42 @@
+[
+  {
+    "segment_id": 0,
+    "segment_name": "Budget Conscious",
+    "count": 30,
+    "avg_age": 26.333333333333332,
+    "avg_income": 36100.0,
+    "avg_spending_score": 81.76666666666667,
+    "avg_purchase_frequency": 13.033333333333333,
+    "avg_recency_days": 3.6666666666666665
+  },
+  {
+    "segment_id": 1,
+    "segment_name": "High Value Loyal",
+    "count": 28,
+    "avg_age": 45.107142857142854,
+    "avg_income": 98714.28571428571,
+    "avg_spending_score": 6.892857142857143,
+    "avg_purchase_frequency": 1.5714285714285714,
+    "avg_recency_days": 124.07142857142857
+  },
+  {
+    "segment_id": 2,
+    "segment_name": "Potential Churners",
+    "count": 29,
+    "avg_age": 32.48275862068966,
+    "avg_income": 53586.206896551725,
+    "avg_spending_score": 75.51724137931035,
+    "avg_purchase_frequency": 10.89655172413793,
+    "avg_recency_days": 6.620689655172414
+  },
+  {
+    "segment_id": 3,
+    "segment_name": "Premium Shoppers",
+    "count": 13,
+    "avg_age": 37.53846153846154,
+    "avg_income": 68769.23076923077,
+    "avg_spending_score": 35.0,
+    "avg_purchase_frequency": 5.0,
+    "avg_recency_days": 54.30769230769231
+  }
+]

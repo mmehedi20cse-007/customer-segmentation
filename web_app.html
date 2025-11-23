@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Segmentation App</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #e0e0e0;
+      }
+
+      .tab {
+        padding: 12px 24px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        color: #666;
+        transition: all 0.3s;
+        border-bottom: 3px solid transparent;
+      }
+
+      .tab.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .result {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 12px;
+        display: none;
+      }
+
+      .result.show {
+        display: block;
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .segment-icon {
+        font-size: 40px;
+      }
+
+      .segment-name {
+        font-size: 24px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .confidence {
+        display: inline-block;
+        padding: 6px 12px;
+        background: #4caf50;
+        color: white;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      .stat-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .segments-list {
+        display: grid;
+        gap: 15px;
+      }
+
+      .segment-card {
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .segment-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .segment-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+      }
+
+      .segment-count {
+        font-size: 14px;
+        color: #666;
+      }
+
+      .error {
+        padding: 15px;
+        background: #ffebee;
+        color: #c62828;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 20px;
+      }
+
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+
+      .status-indicator.online {
+        background: #4caf50;
+        box-shadow: 0 0 8px #4caf50;
+      }
+
+      .status-indicator.offline {
+        background: #f44336;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🎯 Customer Segmentation</h1>
+        <p>ML-Powered Customer Analysis</p>
+        <p style="font-size: 14px; margin-top: 10px">
+          <span class="status-indicator" id="statusIndicator"></span>
+          <span id="statusText">Checking API...</span>
+        </p>
+      </div>
+
+      <div class="content">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('predict')">
+            Predict Segment
+          </button>
+          <button class="tab" onclick="switchTab('segments')">
+            View Segments
+          </button>
+        </div>
+
+        <!-- Predict Tab -->
+        <div id="predictTab" class="tab-content active">
+          <form id="predictForm">
+            <div class="form-group">
+              <label for="age">Age (years)</label>
+              <input
+                type="number"
+                id="age"
+                name="age"
+                min="18"
+                max="100"
+                required
+                placeholder="e.g., 30"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="income">Annual Income ($)</label>
+              <input
+                type="number"
+                id="income"
+                name="income"
+                min="0"
+                required
+                placeholder="e.g., 50000"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="spending">Spending Score (1-100)</label>
+              <input
+                type="number"
+                id="spending"
+                name="spending"
+                min="1"
+                max="100"
+                required
+                placeholder="e.g., 75"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="frequency">Purchase Frequency (per year)</label>
+              <input
+                type="number"
+                id="frequency"
+                name="frequency"
+                min="0"
+                required
+                placeholder="e.g., 10"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="recency">Recency (days since last purchase)</label>
+              <input
+                type="number"
+                id="recency"
+                name="recency"
+                min="0"
+                required
+                placeholder="e.g., 5"
+              />
+            </div>
+
+            <button type="submit" class="btn">Predict Customer Segment</button>
+          </form>
+
+          <div id="result" class="result"></div>
+          <div id="error" class="error" style="display: none"></div>
+        </div>
+
+        <!-- Segments Tab -->
+        <div id="segmentsTab" class="tab-content">
+          <div id="segmentsList" class="segments-list">
+            <div class="loading">
+              <div class="spinner"></div>
+              <p style="margin-top: 10px">Loading segments...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:5000";
+
+      // Check API health on load
+      async function checkHealth() {
+        try {
+          const response = await fetch(`${API_URL}/health`);
+          const data = await response.json();
+          if (data.status === "healthy") {
+            document.getElementById("statusIndicator").className =
+              "status-indicator online";
+            document.getElementById("statusText").textContent = "API Online";
+          } else {
+            throw new Error("API unhealthy");
+          }
+        } catch (error) {
+          document.getElementById("statusIndicator").className =
+            "status-indicator offline";
+          document.getElementById("statusText").textContent = "API Offline";
+        }
+      }
+
+      // Switch tabs
+      function switchTab(tabName) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((tab) => tab.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((content) => content.classList.remove("active"));
+
+        event.target.classList.add("active");
+        document.getElementById(tabName + "Tab").classList.add("active");
+
+        if (tabName === "segments") {
+          loadSegments();
+        }
+      }
+
+      // Get segment icon
+      function getSegmentIcon(segmentId) {
+        const icons = ["💙", "💜", "🧡", "💚"];
+        return icons[segmentId] || "👤";
+      }
+
+      // Get segment color
+      function getSegmentColor(segmentId) {
+        const colors = ["#2196F3", "#9C27B0", "#FF9800", "#4CAF50"];
+        return colors[segmentId] || "#666";
+      }
+
+      // Handle form submission
+      document
+        .getElementById("predictForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const formData = {
+            age: parseInt(document.getElementById("age").value),
+            annual_income: parseFloat(document.getElementById("income").value),
+            spending_score: parseInt(document.getElementById("spending").value),
+            purchase_frequency: parseInt(
+              document.getElementById("frequency").value
+            ),
+            recency_days: parseInt(document.getElementById("recency").value),
+          };
+
+          const resultDiv = document.getElementById("result");
+          const errorDiv = document.getElementById("error");
+
+          resultDiv.style.display = "none";
+          errorDiv.style.display = "none";
+
+          try {
+            const response = await fetch(`${API_URL}/predict`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(formData),
+            });
+
+            if (!response.ok) {
+              throw new Error("Prediction failed");
+            }
+
+            const data = await response.json();
+            displayResult(data.prediction);
+          } catch (error) {
+            errorDiv.textContent = `Error: ${error.message}. Make sure the API server is running!`;
+            errorDiv.style.display = "block";
+          }
+        });
+
+      // Display prediction result
+      function displayResult(prediction) {
+        const resultDiv = document.getElementById("result");
+        const icon = getSegmentIcon(prediction.segment_id);
+        const color = getSegmentColor(prediction.segment_id);
+
+        resultDiv.innerHTML = `
+                <div class="result-header">
+                    <span class="segment-icon">${icon}</span>
+                    <div>
+                        <div class="segment-name" style="color: ${color}">${
+          prediction.segment_name
+        }</div>
+                        <span class="confidence">Confidence: ${prediction.confidence.toFixed(
+                          1
+                        )}%</span>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 20px; margin-bottom: 10px;">Segment Profile</h3>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Customers in Segment</div>
+                        <div class="stat-value">${
+                          prediction.profile.count
+                        }</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Age</div>
+                        <div class="stat-value">${prediction.profile.avg_age.toFixed(
+                          1
+                        )} yrs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Income</div>
+                        <div class="stat-value">$${prediction.profile.avg_income
+                          .toFixed(0)
+                          .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Spending Score</div>
+                        <div class="stat-value">${prediction.profile.avg_spending_score.toFixed(
+                          1
+                        )}/100</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Frequency</div>
+                        <div class="stat-value">${prediction.profile.avg_purchase_frequency.toFixed(
+                          1
+                        )}/yr</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Recency</div>
+                        <div class="stat-value">${prediction.profile.avg_recency_days.toFixed(
+                          1
+                        )} days</div>
+                    </div>
+                </div>
+            `;
+
+        resultDiv.classList.add("show");
+      }
+
+      // Load all segments
+      async function loadSegments() {
+        const segmentsList = document.getElementById("segmentsList");
+
+        try {
+          const response = await fetch(`${API_URL}/segments`);
+          const data = await response.json();
+
+          if (data.success) {
+            displaySegments(data.segments);
+          } else {
+            throw new Error("Failed to load segments");
+          }
+        } catch (error) {
+          segmentsList.innerHTML = `
+                    <div class="error">
+                        Error loading segments. Make sure the API server is running!
+                    </div>
+                `;
+        }
+      }
+
+      // Display segments list
+      function displaySegments(segments) {
+        const segmentsList = document.getElementById("segmentsList");
+
+        segmentsList.innerHTML = segments
+          .map((segment) => {
+            const icon = getSegmentIcon(segment.segment_id);
+            const color = getSegmentColor(segment.segment_id);
+
+            return `
+                    <div class="segment-card">
+                        <div class="segment-card-header">
+                            <span class="segment-icon">${icon}</span>
+                            <div>
+                                <div class="segment-name" style="color: ${color}">${
+              segment.segment_name
+            }</div>
+                                <div class="segment-count">${
+                                  segment.count
+                                } customers</div>
+                            </div>
+                        </div>
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="stat-label">Avg Age</div>
+                                <div class="stat-value">${segment.avg_age.toFixed(
+                                  1
+                                )} yrs</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Avg Income</div>
+                                <div class="stat-value">$${segment.avg_income
+                                  .toFixed(0)
+                                  .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Avg Spending</div>
+                                <div class="stat-value">${segment.avg_spending_score.toFixed(
+                                  1
+                                )}/100</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Avg Frequency</div>
+                                <div class="stat-value">${segment.avg_purchase_frequency.toFixed(
+                                  1
+                                )}/yr</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Avg Recency</div>
+                                <div class="stat-value">${segment.avg_recency_days.toFixed(
+                                  1
+                                )} days</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // Check health on page load
+      checkHealth();
+      setInterval(checkHealth, 30000); // Check every 30 seconds
+    </script>
+  </body>
+</html>
